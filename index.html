@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Momentos – Songs Selection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, elegant, wedding studio — calm and confident
+   IDEA: a wedding music card / sangeet programme the couple ticks
+   PICTURE: the song list itself, each song a card with a live tick
+   COLOUR+TYPE: kumkum plum band, white ground, marigold accent; Marcellus + Manrope
+   LAYOUT: band header, sticky filters, card grid, selection tray docked at bottom */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140a10);--ink:light-dark(#22141b,#f5ecef);--mute:light-dark(#6d5a63,#b9a6ae);--plum:light-dark(#4a0f2e,#2a0819);--card:light-dark(#fbf6f8,#1f1118);--line:light-dark(#eadde3,#3a2430);--gold:#f2a516;--goldInk:#3a2300}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;padding-bottom:120px}
+h1,h2{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--plum);color:#fff;padding:clamp(28px,5vw,56px) max(5vw,16px) clamp(24px,4vw,40px)}
+.top .in{max-width:1180px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.brand{font-size:13px;letter-spacing:.02em;color:#f7d79a;margin-bottom:10px;font-weight:600}
+.top h1{font-size:clamp(32px,5vw,50px)}
+.top p{margin:12px 0 0;max-width:58ch;color:#ecd9e1}
+.name{display:flex;flex-direction:column;gap:6px;width:min(320px,100%)}
+.name label{font-size:13px;color:#f7d79a;font-weight:600}
+.name input{height:48px;border-radius:10px;border:1px solid #ffffff40;background:#ffffff14;color:#fff;padding:0 14px;font-size:16px}
+.name input::placeholder{color:#e6cfd8}
+@media(max-width:700px){.top .in{grid-template-columns:1fr}.name{width:100%}}
+</style>
+<header class="top"><div class="in">
+  <div>
+    <div class="brand">The Momentos Photography</div>
+    <h1>Choose the music for your film</h1>
+    <p>Listen to our curated songs, tick the ones you love, and send your picks straight to our team. Pick one for your outdoor shoot and one for your teaser.</p>
+  </div>
+  <div class="name">
+    <label for="cname">Couple / client name</label>
+    <input id="cname" placeholder="e.g. Ravi & Sneha" autocomplete="off">
+  </div>
+</div></header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:14px max(5vw,16px)}
+.bar .in{max-width:1180px;margin:auto;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.row::-webkit-scrollbar{display:none}
+.row b{font-size:13px;color:var(--mute);font-weight:600;flex:none;width:76px}
+.chip{flex:none;height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--plum);color:#fff;border-color:var(--plum)}
+:root:not([data-theme=light]) .chip[aria-pressed=true]{border-color:#7a2a52}
+.search{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font-size:16px;width:100%;max-width:360px}
+@media(max-width:900px){.bar{position:static}}
+</style>
+<nav class="bar" aria-label="Filters"><div class="in">
+  <div class="row" id="langRow"><b>Language</b></div>
+  <div class="row" id="shootRow"><b>Shoot</b></div>
+  <input class="search" id="q" type="search" placeholder="Search song or movie">
+</div></nav>
+
+<style>
+main{padding:24px max(5vw,16px);max-width:calc(1180px + 10vw);margin:auto}
+.count{color:var(--mute);font-size:14px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.song{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;transition:border-color .2s,box-shadow .2s}
+.song.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.disc{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle,var(--gold) 0 5px,var(--plum) 6px 13px,#2a0819 14px 15px,var(--plum) 16px 21px,#2a0819 22px 23px,var(--plum) 24px)}
+.song h2{font-size:22px}
+.meta{color:var(--mute);font-size:14px;margin:4px 0 10px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tag{font-size:13px;padding:2px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.pick{background:var(--plum);color:#fff;border-color:var(--plum)}
+.song.on .btn.pick{background:var(--gold);color:var(--goldInk);border-color:var(--gold)}
+.empty{padding:40px 0;color:var(--mute)}
+.note{color:var(--mute);font-size:13px;margin-top:22px}
+</style>
+<main>
+  <p class="count" id="count"></p>
+  <div class="grid" id="grid"></div>
+  <p class="note">"Listen" opens the song on YouTube in a new tab. Our editor uses the original track for your film.</p>
+</main>
+
+<style>
+.tray{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--plum);color:#fff;box-shadow:0 -8px 24px #0003}
+.tray .in{max-width:1180px;margin:auto;padding:12px max(5vw,16px);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.tray .sum{flex:1 1 220px;font-size:15px}
+.tray .sum strong{color:#f7d79a}
+.tray button{height:46px;border-radius:10px;border:0;padding:0 18px;font-weight:700;cursor:pointer}
+.go{background:var(--gold);color:var(--goldInk)}
+.go:disabled{opacity:.5;cursor:not-allowed}
+.ghost{background:#ffffff1a;color:#fff}
+.list{width:100%;display:none;flex-direction:column;gap:8px;max-height:42vh;overflow:auto}
+.tray.open .list{display:flex}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;background:#ffffff12;border-radius:10px;padding:8px 10px}
+.li span{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li select{height:40px;border-radius:8px;border:0;padding:0 8px;font-size:15px;background:#fff;color:#22141b}
+.li .x{background:transparent;color:#fff;height:40px;width:40px;padding:0;font-size:20px}
+.msg{width:100%;font-size:13px;color:#f7d79a;min-height:0}
+@media(max-width:600px){.li{grid-template-columns:minmax(0,1fr) auto}.li select{grid-column:1/-1;width:100%;grid-row:2}}
+</style>
+<aside class="tray" id="tray" aria-live="polite"><div class="in">
+  <div class="list" id="list"></div>
+  <div class="sum" id="sum"></div>
+  <button class="ghost" id="toggle" type="button">Review</button>
+  <button class="go" id="send" type="button">Send on WhatsApp</button>
+  <button class="ghost" id="copy" type="button">Copy</button>
+  <div class="msg" id="msg"></div>
+</div></aside>
+
+<script>
+{
+// ---- EDIT HERE: studio WhatsApp number (country code, no +). Leave '' to let client pick a contact.
+const WA_NUMBER = '';
+
+// ---- EDIT HERE: song library
+const SONGS = [
+  {t:'Anjanaa Anjaani', m:'Paradise', l:['Telugu'], s:['Beach','Wedding / Reception teaser']},
+  {t:'Prema Velluva', m:'HIT 3', l:['Telugu'], s:['Beach','Wedding / Reception teaser']},
+  {t:'Dheema Dheema', m:'Love Insurance Company', l:['Telugu'], s:['Beach']},
+  {t:'Emo Emo Idi', m:'Emo Emo Idi', l:['Telugu'], s:['Beach']},
+  {t:'Manasaa', m:'Ye Maaya Chesave', l:['Telugu'], s:['Beach','Streets']},
+  {t:'Hrudayama', m:'Major', l:['Telugu'], s:['Beach']},
+  {t:'Hangova', m:'DC', l:['Tamil'], s:['Beach','Studio']},
+  {t:'Parichayamila', m:'8 Vasantalu', l:['Telugu'], s:['Beach','Manduva','Temple']},
+  {t:'Em Sandeham Ledu', m:'Oohalu Gusagusalade', l:['Telugu'], s:['Beach']},
+  {t:'Chillena', m:'Raja Rani', l:['Tamil','Telugu'], s:['Beach']},
+  {t:'Neetho', m:'The NonViolinist Project ft. Gowtham Bharadwaj', l:['Telugu'], s:['Beach','Manduva','Temple','Nature']},
+];
+const USES = ['Outdoor song','Teaser song','Either'];
+
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const langs = ['All', ...new Set(SONGS.flatMap(x => x.l))];
+const shoots = ['All', ...new Set(SONGS.flatMap(x => x.s))];
+let fl = 'All', fs = 'All', q = '';
+let picks = {}; // index -> use
+try { picks = JSON.parse(localStorage.getItem('mm-picks') || '{}'); $('cname').value = localStorage.getItem('mm-name') || ''; } catch(e) {}
+const save = () => { try { localStorage.setItem('mm-picks', JSON.stringify(picks)); localStorage.setItem('mm-name', $('cname').value); } catch(e) {} };
+
+function chips(rowId, items, cur, set) {
+  const row = $(rowId);
+  row.querySelectorAll('.chip').forEach(c => c.remove());
+  items.forEach(v => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = v;
+    b.setAttribute('aria-pressed', v === cur());
+    b.onclick = () => { set(v); renderChips(); render(); };
+    row.appendChild(b);
+  });
+}
+function renderChips() {
+  chips('langRow', langs, () => fl, v => fl = v);
+  chips('shootRow', shoots, () => fs, v => fs = v);
+}
+const yt = s => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(s.t + ' ' + s.m + ' song');
+
+function render() {
+  const ql = q.toLowerCase();
+  const rows = SONGS.map((s, i) => ({s, i})).filter(({s}) =>
+    (fl === 'All' || s.l.includes(fl)) && (fs === 'All' || s.s.includes(fs)) &&
+    (!ql || (s.t + ' ' + s.m).toLowerCase().includes(ql)));
+  $('count').textContent = rows.length + (rows.length === 1 ? ' song' : ' songs');
+  $('grid').innerHTML = rows.length ? rows.map(({s, i}) => `
+    <article class="song${picks[i] ? ' on' : ''}">
+      <div class="disc" aria-hidden="true"></div>
+      <div>
+        <h2>${esc(s.t)}</h2>
+        <div class="meta">${esc(s.m)} · ${esc(s.l.join(' / '))}</div>
+        <div class="tags">${s.s.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div>
+        <div class="acts">
+          <a class="btn" href="${yt(s)}" target="_blank" rel="noopener">▶ Listen</a>
+          <button class="btn pick" type="button" data-i="${i}" aria-pressed="${!!picks[i]}">${picks[i] ? '✓ Selected' : 'Select'}</button>
+        </div>
+      </div>
+    </article>`).join('') : '<p class="empty">No songs match these filters.</p>';
+  renderTray();
+}
+
+function renderTray() {
+  const keys = Object.keys(picks);
+  $('sum').innerHTML = keys.length ? `<strong>${keys.length}</strong> song${keys.length > 1 ? 's' : ''} selected` : 'Select songs you like';
+  $('send').disabled = $('copy').disabled = !keys.length;
+  $('toggle').style.display = keys.length ? '' : 'none';
+  if (!keys.length) $('tray').classList.remove('open');
+  $('list').innerHTML = keys.map(i => `
+    <div class="li">
+      <span>${esc(SONGS[i].t)} – ${esc(SONGS[i].m)}</span>
+      <select data-u="${i}" aria-label="Use for">${USES.map(u => `<option${u === picks[i] ? ' selected' : ''}>${u}</option>`).join('')}</select>
+      <button class="x" type="button" data-x="${i}" aria-label="Remove">×</button>
+    </div>`).join('');
+}
+
+function message() {
+  const name = $('cname').value.trim() || '(name not given)';
+  const lines = Object.keys(picks).map(i => `• ${SONGS[i].t} – ${SONGS[i].m} → ${picks[i]}`);
+  return `Hi Momentos team! Song selection\nClient: ${name}\n\n${lines.join('\n')}`;
+}
+
+$('grid').addEventListener('click', e => {
+  const b = e.target.closest('[data-i]'); if (!b) return;
+  const i = b.dataset.i;
+  if (picks[i]) delete picks[i]; else picks[i] = 'Either';
+  save(); render();
+});
+$('list').addEventListener('change', e => { const s = e.target.closest('[data-u]'); if (s) { picks[s.dataset.u] = s.value; save(); } });
+$('list').addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (b) { delete picks[b.dataset.x]; save(); render(); } });
+$('toggle').onclick = () => { const t = $('tray'); t.classList.toggle('open'); $('toggle').textContent = t.classList.contains('open') ? 'Close' : 'Review'; };
+$('cname').addEventListener('input', save);
+$('q').addEventListener('input', e => { q = e.target.value; render(); });
+$('send').onclick = () => {
+  if (!$('cname').value.trim()) { $('msg').textContent = 'Please add your name at the top so we know whose picks these are.'; $('cname').focus(); return; }
+  $('msg').textContent = '';
+  const a = document.createElement('a');
+  a.href = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(message());
+  a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+};
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(message()); $('msg').textContent = 'Copied. Paste it in WhatsApp to the Momentos team.'; }
+  catch(e) { $('msg').textContent = message(); }
+};
+
+renderChips(); render();
+}
+</script>
+</body>
+</html>
